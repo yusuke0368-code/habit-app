@@ -1,304 +1,288 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="ja">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>習慣チェックリスト</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="習慣チェック" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff; --bg2: #f7f6f3; --bg3: #f1f0ec;
+      --text: #1a1a1a; --text2: #6b6b6b; --text3: #aaa;
+      --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+      --blue: #378ADD; --blue-dark: #185FA5;
+      --green: #1D9E75; --amber: #EF9F27; --red: #E24B4A;
+      --radius: 10px; --font: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a1a; --bg2: #242424; --bg3: #2c2c2c;
+        --text: #f0f0f0; --text2: #999; --text3: #666;
+        --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+      }
+    }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100dvh; }
+    #app { max-width: 430px; margin: 0 auto; padding: 0 0 80px; }
+
+    /* Header */
+    .header { padding: 52px 20px 12px; display: flex; align-items: center; gap: 10px; }
+    .header h1 { font-size: 22px; font-weight: 700; flex: 1; }
+    .month-pct { font-size: 13px; font-weight: 500; color: var(--blue-dark); }
+    .pct-bar-wrap { width: 60px; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+    .pct-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+    /* Month nav */
+    .month-nav { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 4px 20px 12px; }
+    .nav-btn { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 22px; padding: 4px 10px; border-radius: 8px; line-height: 1; }
+    .nav-btn:active { background: var(--bg3); }
+    .month-label { font-size: 16px; font-weight: 600; min-width: 110px; text-align: center; }
+
+    /* Calendar */
+    .cal-wrap { padding: 0 12px; }
+    .weekdays { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 3px; }
+    .wd { text-align: center; font-size: 11px; font-weight: 500; color: var(--text3); padding: 4px 0; }
+    .wd.sun { color: var(--red); }
+    .wd.sat { color: var(--blue); }
+    .days-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+    .day-cell { border-radius: 8px; padding: 5px 4px 6px; min-height: 68px; cursor: pointer; transition: background 0.1s; -webkit-tap-highlight-color: transparent; }
+    .day-cell:active { background: var(--bg3) !important; }
+    .day-cell.today { background: #EEF5FF; }
+    .day-cell.selected { background: var(--bg2) !important; outline: 2px solid var(--blue); }
+    @media (prefers-color-scheme: dark) { .day-cell.today { background: #1a2a3a; } }
+    .day-num { font-size: 12px; font-weight: 400; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; }
+    .day-num.sun { color: var(--red); }
+    .day-num.sat { color: var(--blue); }
+    .today-circle { width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff !important; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .mini-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
+    .mini-bar-fill { height: 100%; border-radius: 2px; }
+    .dots { display: flex; flex-wrap: wrap; gap: 2px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 12px 16px; margin: 8px 12px 0; background: var(--bg2); border-radius: var(--radius); }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Detail panel (bottom sheet style) */
+    .detail { margin: 12px 12px 0; background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; }
+    .detail-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .detail-date { font-size: 15px; font-weight: 600; }
+    .detail-dow { font-size: 12px; color: var(--text3); }
+    .detail-pct { margin-left: auto; font-size: 13px; font-weight: 600; }
+    .habit-check-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .habit-check-row:last-child { border-bottom: none; }
+    .habit-check-row label { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; font-size: 14px; }
+    .habit-check-row input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; border-radius: 4px; flex-shrink: 0; }
+    .detail-hint { text-align: center; font-size: 12px; color: var(--text3); padding: 8px 0; line-height: 1.7; }
+
+    /* Habits manager */
+    .habits-section { margin: 12px 12px 0; }
+    .section-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; padding: 0 4px; }
+    .habits-list { background: var(--bg2); border-radius: var(--radius); overflow: hidden; }
+    .habit-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .habit-row:last-child { border-bottom: none; }
+    .habit-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .habit-name { flex: 1; font-size: 14px; }
+    .del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 0 4px; line-height: 1; }
+    .add-habit-row { display: flex; gap: 8px; padding: 10px 14px; }
+    .add-habit-input { flex: 1; font-size: 14px; border: 1.5px solid var(--blue); border-radius: 7px; padding: 6px 10px; outline: none; background: var(--bg); color: var(--text); font-family: var(--font); }
+    .add-habit-confirm { font-size: 13px; padding: 6px 14px; border: none; border-radius: 7px; background: var(--blue); color: #fff; cursor: pointer; font-family: var(--font); }
+    .add-btn { width: 100%; background: none; border: 1px dashed var(--border2); border-radius: var(--radius); padding: 10px; font-size: 13px; color: var(--text3); cursor: pointer; font-family: var(--font); margin-top: 6px; }
+    .add-btn:active { background: var(--bg3); }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="ja"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;習慣チェックリスト&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="manifest" href="manifest.json" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="theme-color" content="#ffffff" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-capable" content="yes" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-status-bar-style" content="default" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="apple-mobile-web-app-title" content="習慣チェック" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #ffffff; --bg2: #f7f6f3; --bg3: #f1f0ec;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #1a1a1a; --text2: #6b6b6b; --text3: #aaa;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--blue: #378ADD; --blue-dark: #185FA5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--green: #1D9E75; --amber: #EF9F27; --red: #E24B4A;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--radius: 10px; --font: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>@media (prefers-color-scheme: dark) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>--bg: #1a1a1a; --bg2: #242424; --bg3: #2c2c2c;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>--text: #f0f0f0; --text2: #999; --text3: #666;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>--border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100dvh; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>#app { max-width: 430px; margin: 0 auto; padding: 0 0 80px; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Header */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header { padding: 52px 20px 12px; display: flex; align-items: center; gap: 10px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header h1 { font-size: 22px; font-weight: 700; flex: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.month-pct { font-size: 13px; font-weight: 500; color: var(--blue-dark); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.pct-bar-wrap { width: 60px; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.pct-bar { height: 100%; border-radius: 3px; transition: width 0.3s; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Month nav */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.month-nav { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 4px 20px 12px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.nav-btn { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 22px; padding: 4px 10px; border-radius: 8px; line-height: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.nav-btn:active { background: var(--bg3); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.month-label { font-size: 16px; font-weight: 600; min-width: 110px; text-align: center; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Calendar */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cal-wrap { padding: 0 12px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.weekdays { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 3px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wd { text-align: center; font-size: 11px; font-weight: 500; color: var(--text3); padding: 4px 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wd.sun { color: var(--red); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.wd.sat { color: var(--blue); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.days-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-cell { border-radius: 8px; padding: 5px 4px 6px; min-height: 68px; cursor: pointer; transition: background 0.1s; -webkit-tap-highlight-color: transparent; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-cell:active { background: var(--bg3) !important; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-cell.today { background: #EEF5FF; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-cell.selected { background: var(--bg2) !important; outline: 2px solid var(--blue); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>@media (prefers-color-scheme: dark) { .day-cell.today { background: #1a2a3a; } }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-num { font-size: 12px; font-weight: 400; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-num.sun { color: var(--red); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.day-num.sat { color: var(--blue); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.today-circle { width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff !important; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.mini-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.mini-bar-fill { height: 100%; border-radius: 2px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.dots { display: flex; flex-wrap: wrap; gap: 2px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.dot { width: 6px; height: 6px; border-radius: 50%; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Legend */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 12px 16px; margin: 8px 12px 0; background: var(--bg2); border-radius: var(--radius); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Detail panel (bottom sheet style) */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.detail { margin: 12px 12px 0; background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.detail-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.detail-date { font-size: 15px; font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.detail-dow { font-size: 12px; color: var(--text3); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.detail-pct { margin-left: auto; font-size: 13px; font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-check-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-check-row:last-child { border-bottom: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-check-row label { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; font-size: 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-check-row input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; border-radius: 4px; flex-shrink: 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.detail-hint { text-align: center; font-size: 12px; color: var(--text3); padding: 8px 0; line-height: 1.7; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Habits manager */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habits-section { margin: 12px 12px 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.section-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; padding: 0 4px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habits-list { background: var(--bg2); border-radius: var(--radius); overflow: hidden; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-row:last-child { border-bottom: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.habit-name { flex: 1; font-size: 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 0 4px; line-height: 1; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-habit-row { display: flex; gap: 8px; padding: 10px 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-habit-input { flex: 1; font-size: 14px; border: 1.5px solid var(--blue); border-radius: 7px; padding: 6px 10px; outline: none; background: var(--bg); color: var(--text); font-family: var(--font); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-habit-confirm { font-size: 13px; padding: 6px 14px; border: none; border-radius: 7px; background: var(--blue); color: #fff; cursor: pointer; font-family: var(--font); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-btn { width: 100%; background: none; border: 1px dashed var(--border2); border-radius: var(--radius); padding: 10px; font-size: 13px; color: var(--text3); cursor: pointer; font-family: var(--font); margin-top: 6px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.add-btn:active { background: var(--bg3); }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1">&lt;div id="app"&gt;&lt;/div&gt;</p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1">const MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];</p>
-<p class="p1">const WEEKDAYS = ["日","月","火","水","木","金","土"];</p>
-<p class="p1">const COLORS = ["#7F77DD","#1D9E75","#378ADD","#D85A30","#BA7517","#D4537E","#639922"];</p>
-<p class="p1">const DEFAULT_HABITS = ["瞑想","ジャーナル・日記","英語or簿記","小説執筆","読書"];</p>
-<p class="p1">const STORAGE_KEY = "habit_pwa_v1";</p>
-<p class="p2"><br></p>
-<p class="p1">const now = new Date();</p>
-<p class="p1">let state = {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>year: now.getFullYear(), month: now.getMonth(),</p>
-<p class="p1"><span class="Apple-converted-space">  </span>habits: [...DEFAULT_HABITS], checks: {}, selected: null, addingHabit: false, newHabitVal: ""</p>
-<p class="p1">};</p>
-<p class="p2"><br></p>
-<p class="p1">function loadState() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try { const s = localStorage.getItem(STORAGE_KEY); if (s) Object.assign(state, JSON.parse(s)); } catch {}</p>
-<p class="p1">}</p>
-<p class="p1">function saveState() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits: state.habits, checks: state.checks })); } catch {}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function getDays(y, m) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const n = new Date(y, m+1, 0).getDate();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>return Array.from({length: n}, (_, i) =&gt; new Date(y, m, i+1));</p>
-<p class="p1">}</p>
-<p class="p1">function dkey(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }</p>
-<p class="p1">function ckey(d, h) { return `${dkey(d)}-${h}`; }</p>
-<p class="p1">function pct(d) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (!state.habits.length) return 0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>return Math.round(state.habits.filter(h =&gt; state.checks[ckey(d,h)]).length / state.habits.length * 100);</p>
-<p class="p1">}</p>
-<p class="p1">function monthPct() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const days = getDays(state.year, state.month);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const total = days.length * state.habits.length;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (!total) return 0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>return Math.round(days.reduce((s,d) =&gt; s + state.habits.filter(h =&gt; state.checks[ckey(d,h)]).length, 0) / total * 100);</p>
-<p class="p1">}</p>
-<p class="p1">function pctColor(p) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (p === 0) return "var(--border2)";</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (p === 100) return "#1D9E75";</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (p &gt;= 60) return "#378ADD";</p>
-<p class="p1"><span class="Apple-converted-space">  </span>return "#EF9F27";</p>
-<p class="p1">}</p>
-<p class="p1">const todayKey = dkey(now);</p>
-<p class="p2"><br></p>
-<p class="p1">function render() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const {year, month, habits, checks, selected, addingHabit} = state;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const days = getDays(year, month);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const firstDow = new Date(year, month, 1).getDay();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const mp = monthPct();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const selDay = selected ? days.find(d =&gt; dkey(d) === selected) : null;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const cells = Array(firstDow).fill(null).concat(days);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const app = document.getElementById("app");</p>
-<p class="p1"><span class="Apple-converted-space">  </span>app.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1&gt;習慣チェックリスト&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="month-pct"&gt;${mp}%&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pct-bar-wrap"&gt;&lt;div class="pct-bar" style="width:${mp}%;background:var(--blue)"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="month-nav"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="nav-btn" id="prev"&gt;‹&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="month-label"&gt;${year}年 ${MONTHS[month]}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="nav-btn" id="next"&gt;›&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="cal-wrap"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="weekdays"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${WEEKDAYS.map((w,i) =&gt; `&lt;div class="wd${i===0?' sun':i===6?' sat':''}"&gt;${w}&lt;/div&gt;`).join("")}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="days-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${cells.map((d,i) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (!d) return `&lt;div&gt;&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const p = pct(d);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const dk = dkey(d);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const isToday = dk === todayKey;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const isSel = dk === selected;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const dow = d.getDay();</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const numClass = `day-num${dow===0?' sun':dow===6?' sat':''}`;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const numHtml = isToday</p>
-<p class="p1"><span class="Apple-converted-space">            </span>? `&lt;div class="today-circle"&gt;${d.getDate()}&lt;/div&gt;`</p>
-<p class="p1"><span class="Apple-converted-space">            </span>: `&lt;span&gt;${d.getDate()}&lt;/span&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="day-cell${isToday?' today':''}${isSel?' selected':''}" data-dk="${dk}"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="${numClass}"&gt;${numHtml}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="mini-bar"&gt;&lt;div class="mini-bar-fill" style="width:${p}%;background:${pctColor(p)}"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="dots"&gt;${habits.map((h,hi) =&gt; `&lt;div class="dot" style="background:${checks[ckey(d,h)] ? COLORS[hi%COLORS.length] : 'var(--border)'}"&gt;&lt;/div&gt;`).join("")}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}).join("")}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="legend"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>${habits.map((h,i) =&gt; `&lt;div class="legend-item"&gt;&lt;div class="legend-dot" style="background:${COLORS[i%COLORS.length]}"&gt;&lt;/div&gt;${h}&lt;/div&gt;`).join("")}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="detail"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>${selDay ? `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="detail-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="detail-date"&gt;${selDay.getMonth()+1}月${selDay.getDate()}日&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="detail-dow"&gt;${WEEKDAYS[selDay.getDay()]}曜日&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="detail-pct" style="color:${pctColor(pct(selDay))}"&gt;${pct(selDay)}%&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${habits.map((h,i) =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="habit-check-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="checkbox" data-dk="${dkey(selDay)}" data-h="${h}" ${checks[ckey(selDay,h)] ? "checked" : ""} style="accent-color:${COLORS[i%COLORS.length]}"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="habit-color-dot" style="background:${COLORS[i%COLORS.length]}"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>${h}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;`).join("")}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>` : `&lt;p class="detail-hint"&gt;日付をタップすると&lt;br&gt;チェックできます&lt;/p&gt;`}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="habits-section"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="section-title"&gt;習慣一覧&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="habits-list"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${habits.map((h,i) =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="habit-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="habit-color-dot" style="background:${COLORS[i%COLORS.length]}"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="habit-name"&gt;${h}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="del-btn" data-del="${i}"&gt;×&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;`).join("")}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${addingHabit ? `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="add-habit-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input class="add-habit-input" id="new-habit-input" placeholder="習慣名" value="${state.newHabitVal}" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="add-habit-confirm" id="confirm-add"&gt;追加&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>` : ""}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>${!addingHabit ? `&lt;button class="add-btn" id="add-habit-btn"&gt;＋ 習慣を追加&lt;/button&gt;` : ""}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>// Events</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("prev").onclick = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (state.month === 0) { state.year--; state.month = 11; } else state.month--;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>state.selected = null; render();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("next").onclick = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (state.month === 11) { state.year++; state.month = 0; } else state.month++;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>state.selected = null; render();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".day-cell").forEach(el =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>el.onclick = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const dk = el.dataset.dk;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>state.selected = state.selected === dk ? null : dk;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>render();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll("input[type=checkbox][data-dk]").forEach(cb =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>cb.onchange = e =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>e.stopPropagation();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const d = days.find(d =&gt; dkey(d) === cb.dataset.dk);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (d) { const k = ckey(d, cb.dataset.h); state.checks[k] = !state.checks[k]; saveState(); render(); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll("[data-del]").forEach(btn =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>btn.onclick = () =&gt; { state.habits.splice(+btn.dataset.del, 1); saveState(); render(); };</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const addBtn = document.getElementById("add-habit-btn");</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (addBtn) addBtn.onclick = () =&gt; { state.addingHabit = true; render(); setTimeout(() =&gt; document.getElementById("new-habit-input")?.focus(), 50); };</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const inp = document.getElementById("new-habit-input");</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (inp) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>inp.oninput = e =&gt; state.newHabitVal = e.target.value;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>inp.onkeydown = e =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (e.key === "Enter") confirmAdd();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (e.key === "Escape") { state.addingHabit = false; state.newHabitVal = ""; render(); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const confirmBtn = document.getElementById("confirm-add");</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (confirmBtn) confirmBtn.onclick = confirmAdd;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>function confirmAdd() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (state.newHabitVal.trim()) state.habits.push(state.newHabitVal.trim());</p>
-<p class="p1"><span class="Apple-converted-space">    </span>state.addingHabit = false; state.newHabitVal = ""; saveState(); render();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">loadState();</p>
-<p class="p1">render();</p>
-<p class="p2"><br></p>
-<p class="p1">if ("serviceWorker" in navigator) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>navigator.serviceWorker.register("sw.js").catch(() =&gt; {});</p>
-<p class="p1">}</p>
-<p class="p1">&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+<div id="app"></div>
+<script>
+const MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const WEEKDAYS = ["日","月","火","水","木","金","土"];
+const COLORS = ["#7F77DD","#1D9E75","#378ADD","#D85A30","#BA7517","#D4537E","#639922"];
+const DEFAULT_HABITS = ["瞑想","ジャーナル・日記","英語or簿記","小説執筆","読書"];
+const STORAGE_KEY = "habit_pwa_v1";
+
+const now = new Date();
+let state = {
+  year: now.getFullYear(), month: now.getMonth(),
+  habits: [...DEFAULT_HABITS], checks: {}, selected: null, addingHabit: false, newHabitVal: ""
+};
+
+function loadState() {
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) Object.assign(state, JSON.parse(s)); } catch {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits: state.habits, checks: state.checks })); } catch {}
+}
+
+function getDays(y, m) {
+  const n = new Date(y, m+1, 0).getDate();
+  return Array.from({length: n}, (_, i) => new Date(y, m, i+1));
+}
+function dkey(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function ckey(d, h) { return `${dkey(d)}-${h}`; }
+function pct(d) {
+  if (!state.habits.length) return 0;
+  return Math.round(state.habits.filter(h => state.checks[ckey(d,h)]).length / state.habits.length * 100);
+}
+function monthPct() {
+  const days = getDays(state.year, state.month);
+  const total = days.length * state.habits.length;
+  if (!total) return 0;
+  return Math.round(days.reduce((s,d) => s + state.habits.filter(h => state.checks[ckey(d,h)]).length, 0) / total * 100);
+}
+function pctColor(p) {
+  if (p === 0) return "var(--border2)";
+  if (p === 100) return "#1D9E75";
+  if (p >= 60) return "#378ADD";
+  return "#EF9F27";
+}
+const todayKey = dkey(now);
+
+function render() {
+  const {year, month, habits, checks, selected, addingHabit} = state;
+  const days = getDays(year, month);
+  const firstDow = new Date(year, month, 1).getDay();
+  const mp = monthPct();
+  const selDay = selected ? days.find(d => dkey(d) === selected) : null;
+
+  const cells = Array(firstDow).fill(null).concat(days);
+
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="header">
+      <h1>習慣チェックリスト</h1>
+      <span class="month-pct">${mp}%</span>
+      <div class="pct-bar-wrap"><div class="pct-bar" style="width:${mp}%;background:var(--blue)"></div></div>
+    </div>
+
+    <div class="month-nav">
+      <button class="nav-btn" id="prev">‹</button>
+      <span class="month-label">${year}年 ${MONTHS[month]}</span>
+      <button class="nav-btn" id="next">›</button>
+    </div>
+
+    <div class="cal-wrap">
+      <div class="weekdays">
+        ${WEEKDAYS.map((w,i) => `<div class="wd${i===0?' sun':i===6?' sat':''}">${w}</div>`).join("")}
+      </div>
+      <div class="days-grid">
+        ${cells.map((d,i) => {
+          if (!d) return `<div></div>`;
+          const p = pct(d);
+          const dk = dkey(d);
+          const isToday = dk === todayKey;
+          const isSel = dk === selected;
+          const dow = d.getDay();
+          const numClass = `day-num${dow===0?' sun':dow===6?' sat':''}`;
+          const numHtml = isToday
+            ? `<div class="today-circle">${d.getDate()}</div>`
+            : `<span>${d.getDate()}</span>`;
+          return `<div class="day-cell${isToday?' today':''}${isSel?' selected':''}" data-dk="${dk}">
+            <div class="${numClass}">${numHtml}</div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${p}%;background:${pctColor(p)}"></div></div>
+            <div class="dots">${habits.map((h,hi) => `<div class="dot" style="background:${checks[ckey(d,h)] ? COLORS[hi%COLORS.length] : 'var(--border)'}"></div>`).join("")}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="legend">
+      ${habits.map((h,i) => `<div class="legend-item"><div class="legend-dot" style="background:${COLORS[i%COLORS.length]}"></div>${h}</div>`).join("")}
+    </div>
+
+    <div class="detail">
+      ${selDay ? `
+        <div class="detail-header">
+          <span class="detail-date">${selDay.getMonth()+1}月${selDay.getDate()}日</span>
+          <span class="detail-dow">${WEEKDAYS[selDay.getDay()]}曜日</span>
+          <span class="detail-pct" style="color:${pctColor(pct(selDay))}">${pct(selDay)}%</span>
+        </div>
+        ${habits.map((h,i) => `
+          <div class="habit-check-row">
+            <label>
+              <input type="checkbox" data-dk="${dkey(selDay)}" data-h="${h}" ${checks[ckey(selDay,h)] ? "checked" : ""} style="accent-color:${COLORS[i%COLORS.length]}">
+              <div class="habit-color-dot" style="background:${COLORS[i%COLORS.length]}"></div>
+              ${h}
+            </label>
+          </div>`).join("")}
+      ` : `<p class="detail-hint">日付をタップすると<br>チェックできます</p>`}
+    </div>
+
+    <div class="habits-section">
+      <p class="section-title">習慣一覧</p>
+      <div class="habits-list">
+        ${habits.map((h,i) => `
+          <div class="habit-row">
+            <div class="habit-color-dot" style="background:${COLORS[i%COLORS.length]}"></div>
+            <span class="habit-name">${h}</span>
+            <button class="del-btn" data-del="${i}">×</button>
+          </div>`).join("")}
+        ${addingHabit ? `
+          <div class="add-habit-row">
+            <input class="add-habit-input" id="new-habit-input" placeholder="習慣名" value="${state.newHabitVal}" />
+            <button class="add-habit-confirm" id="confirm-add">追加</button>
+          </div>
+        ` : ""}
+      </div>
+      ${!addingHabit ? `<button class="add-btn" id="add-habit-btn">＋ 習慣を追加</button>` : ""}
+    </div>
+  `;
+
+  // Events
+  document.getElementById("prev").onclick = () => {
+    if (state.month === 0) { state.year--; state.month = 11; } else state.month--;
+    state.selected = null; render();
+  };
+  document.getElementById("next").onclick = () => {
+    if (state.month === 11) { state.year++; state.month = 0; } else state.month++;
+    state.selected = null; render();
+  };
+  document.querySelectorAll(".day-cell").forEach(el => {
+    el.onclick = () => {
+      const dk = el.dataset.dk;
+      state.selected = state.selected === dk ? null : dk;
+      render();
+    };
+  });
+  document.querySelectorAll("input[type=checkbox][data-dk]").forEach(cb => {
+    cb.onchange = e => {
+      e.stopPropagation();
+      const d = days.find(d => dkey(d) === cb.dataset.dk);
+      if (d) { const k = ckey(d, cb.dataset.h); state.checks[k] = !state.checks[k]; saveState(); render(); }
+    };
+  });
+  document.querySelectorAll("[data-del]").forEach(btn => {
+    btn.onclick = () => { state.habits.splice(+btn.dataset.del, 1); saveState(); render(); };
+  });
+  const addBtn = document.getElementById("add-habit-btn");
+  if (addBtn) addBtn.onclick = () => { state.addingHabit = true; render(); setTimeout(() => document.getElementById("new-habit-input")?.focus(), 50); };
+  const inp = document.getElementById("new-habit-input");
+  if (inp) {
+    inp.oninput = e => state.newHabitVal = e.target.value;
+    inp.onkeydown = e => {
+      if (e.key === "Enter") confirmAdd();
+      if (e.key === "Escape") { state.addingHabit = false; state.newHabitVal = ""; render(); }
+    };
+  }
+  const confirmBtn = document.getElementById("confirm-add");
+  if (confirmBtn) confirmBtn.onclick = confirmAdd;
+
+  function confirmAdd() {
+    if (state.newHabitVal.trim()) state.habits.push(state.newHabitVal.trim());
+    state.addingHabit = false; state.newHabitVal = ""; saveState(); render();
+  }
+}
+
+loadState();
+render();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
 </body>
 </html>
