@@ -91,17 +91,17 @@
 // ============================================================
 
 const SECTORS = {
-  "テクノロジー": ["AAPL","MSFT","NVDA","GOOGL","META","ADBE","CRM","AVGO","ORCL","AMD","CSCO","NOW","PANW","SNPS","QCOM","INTU","AMAT","KLAC","LRCX","ANET","CDNS","FTNT","CRWD"],
-  "ヘルスケア": ["UNH","LLY","JNJ","ABBV","MRK","PFE","TMO","ABT","DHR","BMY","AMGN","ISRG","REGN","VRTX","GILD","SYK","BSX","MDT","CI","ELV","HCA","ZTS"],
-  "金融": ["JPM","V","MA","BAC","WFC","GS","MS","AXP","BLK","C","SCHW","SPGI","CB","PGR","MMC","ICE","USB","PNC","TFC","COF","MCO","AON"],
-  "一般消費財": ["AMZN","TSLA","HD","MCD","NKE","LOW","BKNG","SBUX","TJX","ABNB","MAR","GM","ORLY","AZO","CMG","ROST","DHI","LEN","HLT","RCL"],
-  "生活必需品": ["WMT","PG","COST","KO","PEP","PM","MO","MDLZ","CL","KMB","TGT","KR","SYY","STZ","GIS","HSY","KDP","MNST"],
-  "エネルギー": ["XOM","CVX","COP","EOG","SLB","MPC","PSX","OXY","VLO","WMB","KMI","HES","FANG"],
-  "資本財": ["GE","CAT","UNP","BA","HON","RTX","LMT","UPS","ETN","DE","EMR","NOC","CSX","NSC","WM","ITW","FDX","GD","JCI","PH"],
-  "通信サービス": ["GOOGL","META","NFLX","DIS","T","VZ","CMCSA","TMUS","CHTR","EA","TTWO","WBD"],
-  "素材": ["LIN","SHW","FCX","APD","ECL","NEM","DOW","CTVA","NUE","VMC","MLM","PPG"],
-  "公益": ["NEE","SO","DUK","AEP","SRE","EXC","D","PEG","XEL","ED","WEC","ETR"],
-  "不動産": ["PLD","AMT","EQIX","CCI","PSA","O","SPG","WELL","DLR","AVB","EQR","VTR","SBAC"]
+  "テクノロジー": ["AAPL","MSFT","NVDA","GOOGL","GOOG","META","ADBE","CRM","AVGO","ORCL","AMD","CSCO","NOW","PANW","SNPS","QCOM","INTU","AMAT","KLAC","LRCX","ANET","CDNS","FTNT","CRWD","ACN","IBM","TXN","MU","MRVL","NXPI","ADI","WDAY","ROP","ADSK","FICO","MPWR","TEAM","DDOG","NET","ZS","MDB","SNOW","PLTR","SMCI","ARM","DELL","HPQ","HPE","NTAP","STX","WDC","GLW","ON","SWKS","TER","ENPH","FSLR","CFLT","PATH","GTLB","OKTA","TWLO","DOCU","ZM","U","RBLX","HUBS","WIX","SHOP","SQ","COIN","APP","AFRM","TOST","HOOD","SOFI","INTC","KEYS","FFIV","JNPR","CIEN","ZBRA","TRMB"],
+  "ヘルスケア": ["UNH","LLY","JNJ","ABBV","MRK","PFE","TMO","ABT","DHR","BMY","AMGN","ISRG","REGN","VRTX","GILD","SYK","BSX","MDT","CI","ELV","HCA","ZTS","MCK","CVS","COR","HUM","CNC","MOH","EW","BDX","BAX","STE","IDXX","IQV","RMD","PODD","DXCM","GEHC","WST","A","WAT","MTD","ALGN","COO","VEEV","DGX","LH","TFX","HOLX","CAH","BIO","INCY","MRNA","BNTX","BIIB","ILMN","TECH","UHS","THC","EXAS","NTRA","TDOC","HIMS","DOCS","CRL","ARGX","IONS","SRPT","BMRN","ALNY","UTHR"],
+  "金融": ["JPM","V","MA","BAC","WFC","GS","MS","AXP","BLK","C","SCHW","SPGI","CB","PGR","MMC","ICE","USB","PNC","TFC","COF","MCO","AON","CME","AJG","KKR","APO","BX","TRV","MET","ALL","AIG","PRU","HIG","AFL","WRB","CINF","FITB","HBAN","RF","KEY","MTB","CFG","ZION","CMA","FHN","NTRS","STT","BEN","IVZ","AMG","CG","ARES","OWL","TROW","LAZ","JEF","EVR","MKTX","NDAQ","CBOE","RJF","LPLA","PYPL","FI","FIS","GPN","MSCI","BRO","ERIE","WTW","SYF","DFS"],
+  "一般消費財": ["AMZN","TSLA","HD","MCD","NKE","LOW","BKNG","SBUX","TJX","ABNB","MAR","GM","ORLY","AZO","CMG","ROST","DHI","LEN","HLT","RCL","PHM","NVR","TOL","APTV","BWA","LVS","MGM","WYNN","CCL","NCLH","F","HOG","YUM","QSR","DPZ","WING","DRI","TXRH","SHAK","CAVA","LULU","DECK","ONON","CROX","UAA","RL","TPR","VFC","PVH","HBI","GPS","ANF","AEO","URBN","BURL","DKS","FL","BBY","ULTA","KSS","M","JWN","POOL","TPX","LEG","WHR","LKQ","AAP","GPC","COLM","UA","SKX"],
+  "生活必需品": ["WMT","PG","COST","KO","PEP","PM","MO","MDLZ","CL","KMB","TGT","KR","SYY","STZ","GIS","HSY","KDP","MNST","K","CPB","CAG","SJM","MKC","HRL","TSN","TAP","DEO","ADM","BG","CLX","CHD","EL","COTY","KHC","DLTR","DG","BJ","CASY","ACI","SFM","WBA","POST","PFGC","USFD"],
+  "エネルギー": ["XOM","CVX","COP","EOG","SLB","MPC","PSX","OXY","VLO","WMB","KMI","HES","FANG","TRGP","OKE","ENB","TRP","EPD","ET","MPLX","LNG","DVN","APA","PR","CTRA","HAL","BKR","NOV","RIG","CHK","EQT","AR","RRC","SWN","CNX","MRO","OVV"],
+  "資本財": ["GE","CAT","UNP","BA","HON","RTX","LMT","UPS","ETN","DE","EMR","NOC","CSX","NSC","WM","ITW","FDX","GD","JCI","PH","GEV","CMI","PCAR","PAYX","ADP","CTAS","RSG","WAB","FAST","URI","ROK","DOV","HWM","AME","FTV","SWK","IR","XYL","PNR","MAS","GWW","GGG","LII","SNA","MMM","TT","ODFL","XPO","JBHT","CHRW","EXPD","KNX","UAL","AAL","DAL","LUV","ALK","TXT","LDOS","HII","AXON","TDG","HEI","BLDR"],
+  "通信サービス": ["GOOGL","GOOG","META","NFLX","DIS","T","VZ","CMCSA","TMUS","CHTR","EA","TTWO","WBD","PARA","FOX","FOXA","NWSA","LYV","SIRI","IPG","OMC","PINS","SNAP","MTCH","SPOT","ROKU","RDDT"],
+  "素材": ["LIN","SHW","FCX","APD","ECL","NEM","DOW","CTVA","NUE","VMC","MLM","PPG","CF","MOS","FMC","LYB","EMN","CE","RPM","SEE","IP","PKG","BALL","AMCR","CCK","GPK","SLGN","AXTA","AVNT","WLK","IFF","ALB","RS","STLD","CLF","X","OLN","AA"],
+  "公益": ["NEE","SO","DUK","AEP","SRE","EXC","D","PEG","XEL","ED","WEC","ETR","ES","FE","EIX","PCG","AEE","DTE","CMS","CNP","ATO","LNT","NI","PPL","PNW","EVRG","IDA","POR","AVA","NWE","OGE","ALE","UGI","NRG","VST","TLN"],
+  "不動産": ["PLD","AMT","EQIX","CCI","PSA","O","SPG","WELL","DLR","AVB","EQR","VTR","SBAC","EXR","ARE","INVH","VICI","MAA","SUI","ELS","HST","CPT","UDR","CUBE","REG","BXP","FRT","KIM","SLG","VNO","IRM","WY","RHP","APLE","AMH","EGP","STAG","FR","LAMR","EPR","NNN","ADC"]
 };
 
 const BENCHMARK = "SPY"; // for relative strength
@@ -288,7 +288,7 @@ async function runScreening() {
     const spyBars = await fetchHistory(BENCHMARK);
     state.progress.done = 1; render();
 
-    const items = await mapLimit(symbols, 5, async (sym) => {
+    const items = await mapLimit(symbols, 8, async (sym) => {
       const bars = await fetchHistory(sym);
       const a = analyze(bars, spyBars);
       return { symbol: sym, ...(a || { error: "データ不足" }) };
